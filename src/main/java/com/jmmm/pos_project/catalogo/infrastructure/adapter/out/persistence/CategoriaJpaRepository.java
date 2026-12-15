@@ -1,4 +1,4 @@
-package com.jmmm.pos_project.catalogo.repository.JpaRepository;
+package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
 import java.util.Optional;
 import java.util.UUID;

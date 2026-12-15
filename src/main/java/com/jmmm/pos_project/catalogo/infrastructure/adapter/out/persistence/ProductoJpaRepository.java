@@ -1,4 +1,4 @@
-package com.jmmm.pos_project.catalogo.repository.JpaRepository;
+package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -6,7 +6,6 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
-import com.jmmm.pos_project.catalogo.repository.Entity.ProductoJpaEntity;
 
 import java.util.List;
 

@@ -1,10 +1,12 @@
-package com.jmmm.pos_project.catalogo.repository.DomainRepository;
+package com.jmmm.pos_project.catalogo.application.port.out;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
+
+// El contraro de las acciones de persistencia que requiere el dominio, sin importar que tecnologia se implemente, por eso es interface
 
 public interface ProductoRepository {
     

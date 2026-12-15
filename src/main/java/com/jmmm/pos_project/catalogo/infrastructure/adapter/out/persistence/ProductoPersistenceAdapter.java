@@ -1,4 +1,4 @@
-package com.jmmm.pos_project.catalogo.repository.RepositoryImp;
+package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,19 +7,17 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.jmmm.pos_project.catalogo.application.port.out.ProductoRepository;
 import com.jmmm.pos_project.catalogo.domain.producto.Imagen;
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
-import com.jmmm.pos_project.catalogo.repository.DomainRepository.ProductoRepository;
-import com.jmmm.pos_project.catalogo.repository.Entity.ProductoJpaEntity;
-import com.jmmm.pos_project.catalogo.repository.JpaRepository.ProductoJpaRepository;
 import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
-public class ProductoRepositoryImp implements ProductoRepository {
+public class ProductoPersistenceAdapter implements ProductoRepository {
 
     
     private final ProductoJpaRepository jpaRepo;
 
-    public ProductoRepositoryImp(ProductoJpaRepository jpaRepo){
+    public ProductoPersistenceAdapter(ProductoJpaRepository jpaRepo){
         this.jpaRepo = jpaRepo;
     }
 

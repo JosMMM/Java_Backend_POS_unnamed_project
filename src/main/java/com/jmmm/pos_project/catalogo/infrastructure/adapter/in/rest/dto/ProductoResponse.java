@@ -1,4 +1,4 @@
-package com.jmmm.pos_project.catalogo.controller.dto;
+package com.jmmm.pos_project.catalogo.infrastructure.adapter.in.rest.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
