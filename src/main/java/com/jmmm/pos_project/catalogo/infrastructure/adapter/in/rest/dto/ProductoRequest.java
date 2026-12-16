@@ -11,7 +11,7 @@ public record ProductoRequest(
 
     UUID idCategoria,
 
-    @NotNull(message = "Se debe especificar si el producto es retornable o no") boolean retornable,
+    @NotNull(message = "Se debe especificar si el producto es retornable o no") Boolean retornable,
 
     @Positive(message =  "El precio de importe del producto debe ser mayor a cero")
     BigDecimal importeRetornable,

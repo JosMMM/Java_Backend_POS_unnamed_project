@@ -71,6 +71,20 @@ public class Categoria {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    public static Categoria reconstruir(UUID id, String nombre, String descripcion, boolean activo,
+        LocalDateTime fechaCreado, LocalDateTime fechaUltimaModificacion){
+        
+        Categoria c = new Categoria();
+        c.id = id;
+        c.nombre = nombre;
+        c.descripcion = descripcion;
+        c.activo = activo;
+        c.fechaCreado = fechaCreado;
+        c.fechaUltimaModificacion = fechaUltimaModificacion;
+        
+        return c;
+    }
+
     public UUID getId() {
         return id;
     }

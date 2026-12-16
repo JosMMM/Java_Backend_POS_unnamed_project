@@ -1,57 +1,42 @@
 package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import com.jmmm.pos_project.catalogo.application.port.out.ProductoRepository;
-import com.jmmm.pos_project.catalogo.domain.producto.Imagen;
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
-import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
+@Repository
 public class ProductoPersistenceAdapter implements ProductoRepository {
 
     
     private final ProductoJpaRepository jpaRepo;
+    private final ProductoMapper mapper;
 
-    public ProductoPersistenceAdapter(ProductoJpaRepository jpaRepo){
+    public ProductoPersistenceAdapter(ProductoJpaRepository jpaRepo , ProductoMapper mapper){
         this.jpaRepo = jpaRepo;
-    }
-
-    private Producto toDomain(ProductoJpaEntity entidad){
-        return Producto.reconstruir(entidad.getId(), entidad.getIdCategoria(), entidad.isActivo(),
-         entidad.isRetornable(), Dinero.de(entidad.getImporteRetornable()), entidad.getCodigoBarras(), 
-         entidad.getNombre(), entidad.getDescripcion(), Dinero.de(entidad.getPrecioPublico()), 
-         Dinero.de(entidad.getPrecioMayoreo()), entidad.getImagenes(), entidad.getFechaCreado(), 
-         entidad.getFechaUltimaModificacion());
-    }
-
-    private ProductoJpaEntity toEntity(Producto dominio){
-        ArrayList<Imagen> a = new ArrayList<>(dominio.getImagenes());
-
-        return new ProductoJpaEntity(dominio.getId(), dominio.getIdCategoria(), dominio.isActivo(),
-         dominio.isRetornable(), dominio.getCodigoBarras(), dominio.getImporteRetornable().cantidad(), 
-         dominio.getNombre(), dominio.getDescripcion(), dominio.getPrecioPublico().cantidad(), 
-         dominio.getPrecioMayoreo().cantidad(), a, dominio.getFechaCreado(),
-         dominio.getFechaUltimaModificacion());
+        this.mapper = mapper;
     }
 
     @Override
     public Optional<Producto> buscarPorId(UUID id) {
-        return jpaRepo.findById(id).map(this::toDomain);
+        // findById regresa un ProductoEnity pero el metodo implementado
+        // necesita regresar un Producto del modelo de dominio por lo que
+        // se mapea (convierte)
+        return jpaRepo.findById(id).map(mapper::toDomain);
     }
 
     @Override
     public Optional<Producto> buscarPorCodigoBarras(String codigoBarras) {
-        return jpaRepo.findByCodigoBarras(codigoBarras).map(this::toDomain);
+        return jpaRepo.findByCodigoBarras(codigoBarras).map(mapper::toDomain);
     }
 
     @Override
     public List<Producto> buscarPorNombre(String nombre) {
-        return jpaRepo.findByNombre(nombre).stream().map(this::toDomain).toList();
+        return jpaRepo.findByNombreIgnoreCase(nombre).stream().map(mapper::toDomain).toList();
     }
 
     @Override
@@ -68,8 +53,7 @@ public class ProductoPersistenceAdapter implements ProductoRepository {
 
     @Override
     public Producto guardar(Producto producto) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'guardar'");
+        return mapper.toDomain(jpaRepo.save(mapper.toEntity(producto)));
     }
 
     @Override

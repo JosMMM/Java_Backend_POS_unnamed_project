@@ -73,7 +73,7 @@ public class Producto {
         return producto;
     }
 // TEMPORAL: Para los test desactualizados: FALTA EL DINERO DEL IMPORTE!!
-   public static Producto crear(UUID idCategoria, boolean retornable, String codigoBarras, 
+    static Producto crear(UUID idCategoria, boolean retornable, String codigoBarras, 
         String nombre, String descripcion, Dinero precioPublico, Dinero precioMayoreo){
             // parametros obligatorios no vacios
             if(codigoBarras == null || codigoBarras.isBlank()) throw new ReglaDeNegocioException("Codigo de barras del producto es nulo o vacio");
@@ -225,7 +225,7 @@ public class Producto {
     // Solo para mappear de entidad a dominio
     public static Producto reconstruir(UUID id, UUID idCategoria, boolean activo, boolean retornable, 
         Dinero importeRetornable, String codigoBarras, String nombre, String descripcion, 
-        Dinero precioPublico, Dinero precioMayoreo, ArrayList<Imagen> imagenes,
+        Dinero precioPublico, Dinero precioMayoreo, List<Imagen> imagenes,
         LocalDateTime fechaCreado, LocalDateTime fechaUltimaModificacion){
 
         Producto p = new Producto();
@@ -239,7 +239,7 @@ public class Producto {
         p.descripcion = descripcion;
         p.precioPublico = precioPublico;
         p.precioMayoreo = precioMayoreo;
-        p.imagenes = imagenes;
+        p.imagenes = new ArrayList<Imagen>(imagenes); // Crea una nueva lista para no quedarse con la referencia que existe en el modelo de entidad
         p.fechaCreado = fechaCreado;
         p.fechaUltimaModificacion = fechaUltimaModificacion;
 
