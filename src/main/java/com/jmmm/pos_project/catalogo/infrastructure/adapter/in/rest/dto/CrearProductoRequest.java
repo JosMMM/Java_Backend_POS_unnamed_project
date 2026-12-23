@@ -7,13 +7,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record ProductoRequest(
+public record CrearProductoRequest(
 
     UUID idCategoria,
 
-    @NotNull(message = "Se debe especificar si el producto es retornable o no") Boolean retornable,
+    boolean retornable,
 
-    @Positive(message =  "El precio de importe del producto debe ser mayor a cero")
+    //@Positive(message =  "El precio de importe del producto debe ser mayor a cero")
     BigDecimal importeRetornable,
 
     @NotBlank(message = "Se debe ingresar un codigo de barras para el producto")
@@ -28,7 +28,7 @@ public record ProductoRequest(
     @Positive(message = "El precio al publico del producto debe ser mayor a cero")
     BigDecimal precioPublico,
 
-    @Positive(message = "El precio al publico por mayoreo del producto debe ser mayor a cero")
+    //@Positive(message = "El precio al publico por mayoreo del producto debe ser mayor a cero")
     BigDecimal precioMayoreo
 
 ) {

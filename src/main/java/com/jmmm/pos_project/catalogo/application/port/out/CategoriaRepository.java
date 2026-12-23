@@ -14,7 +14,9 @@ public interface CategoriaRepository {
 
     public boolean existeNombre(String nombre);
 
-    public List<Categoria> buscarActivasOrdenadas();
+    public List<Categoria> buscarPorActivoOrdenadas(boolean activo);
 
-    public List<Categoria> buscarInactivasOrdenadas();
+    public List<Categoria> buscarTodas();
+
+    public boolean existeOtroPorNombre(String nombre, UUID idExcluir);
 }

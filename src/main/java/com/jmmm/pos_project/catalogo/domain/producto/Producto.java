@@ -13,7 +13,7 @@ public class Producto {
     private UUID id; 
     private UUID idCategoria;
     private boolean activo;
-    private boolean retornable;
+    private boolean retornable; // <---------------- se tiene que remover -------------------------
     private Dinero importeRetornable;
     private String codigoBarras;
     private String nombre;
@@ -43,8 +43,8 @@ public class Producto {
                 "El precio al publico del producto es cero o negativo, "
                + precioPublico.toString());
             
-            if(precioMayoreo != null && !precioMayoreo.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-02",
-                "El precio de mayoreo del producto es cero o negativo, "
+            if(precioMayoreo != null && precioMayoreo.esNegativo()) throw new ReglaDeNegocioException("CATA-02",
+                "El precio de mayoreo negativo, "
                + precioMayoreo.toString());
 
             if(descripcion != null && descripcion.strip().length() > 300) throw new ReglaDeNegocioException("CATA-07",
@@ -86,8 +86,8 @@ public class Producto {
                 "El precio al publico del producto es cero o negativo, "
                + precioPublico.toString());
             
-            if(precioMayoreo != null && !precioMayoreo.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-02",
-                "El precio de mayoreo del producto es cero o negativo, "
+            if(precioMayoreo != null && precioMayoreo.esNegativo()) throw new ReglaDeNegocioException("CATA-02",
+                "El precio de mayoreo del producto negativo, "
                + precioMayoreo.toString());
 
             if(descripcion != null && descripcion.strip().length() > 300) throw new ReglaDeNegocioException("CATA-07",
@@ -157,8 +157,8 @@ public class Producto {
     }
 
     public void actualizarPrecioMayoreo(Dinero nuevoPrecioMayoreo){
-        if(nuevoPrecioMayoreo != null && !nuevoPrecioMayoreo.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-03",
-            "El nuevo precio es cero o negativo, " + nuevoPrecioMayoreo.toString());
+        if(nuevoPrecioMayoreo != null && nuevoPrecioMayoreo.esNegativo()) throw new ReglaDeNegocioException("CATA-03",
+            "El nuevo precio es negativo, " + nuevoPrecioMayoreo.toString());
         
         this.precioMayoreo = nuevoPrecioMayoreo;
         this.fechaUltimaModificacion = LocalDateTime.now();
@@ -214,9 +214,9 @@ public class Producto {
     }
 
     public void actualizarImporteRetornable(Dinero nuevoImporte){
-        if(nuevoImporte == null) throw new ReglaDeNegocioException("El nuevo importe es nulo");
-        if(nuevoImporte.esNegativo()) throw new ReglaDeNegocioException("CATA-","El nuevo importe es negativo");
-        if(!this.retornable) throw new ReglaDeNegocioException("CATA-","El producto no esta marcado como retornable");
+        if(nuevoImporte != null && nuevoImporte.esNegativo()) throw new ReglaDeNegocioException("CATA-","El nuevo importe es negativo");
+        if(!this.retornable && nuevoImporte != null && nuevoImporte.esMayorOIgualQue(Dinero.CERO)) throw new ReglaDeNegocioException("CATA-","Importe a agregar en producto que no esta marcado como retornable");
+        if(this.retornable && (nuevoImporte == null || nuevoImporte.esCero())) throw new ReglaDeNegocioException("CATA-","Eliminar importe de un producto que esta marcado como retornable");
 
         this.importeRetornable = nuevoImporte;
         this.fechaUltimaModificacion = LocalDateTime.now();

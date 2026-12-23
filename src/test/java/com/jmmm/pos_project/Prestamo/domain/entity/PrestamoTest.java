@@ -19,8 +19,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.jmmm.pos_project.Prestamo.domain.entity.Abono;
-import com.jmmm.pos_project.Prestamo.domain.entity.Prestamo;
 import com.jmmm.pos_project.Prestamo.domain.enumeration.EstadoPrestamo;
 import com.jmmm.pos_project.Prestamo.domain.enumeration.MetodoPagoAbono;
 import com.jmmm.pos_project.Prestamo.domain.enumeration.VigenciaAbono;

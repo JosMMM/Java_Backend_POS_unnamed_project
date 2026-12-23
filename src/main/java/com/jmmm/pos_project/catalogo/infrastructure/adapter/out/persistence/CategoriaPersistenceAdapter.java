@@ -4,9 +4,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.stereotype.Repository;
+
 import com.jmmm.pos_project.catalogo.application.port.out.CategoriaRepository;
 import com.jmmm.pos_project.catalogo.domain.categoria.Categoria;
 
+@Repository
 public class CategoriaPersistenceAdapter implements CategoriaRepository {
 
     private final CategoriaJpaRepository jpaRepo;
@@ -19,10 +22,7 @@ public class CategoriaPersistenceAdapter implements CategoriaRepository {
 
     @Override
     public Categoria guardar(Categoria categoria) {
-        // mapear categoria de dominio a categoriaJpaEntity para el argumento
-        // y en direccion inversa para la respuesta
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'guardar'");
+        return mapper.toDomain(jpaRepo.save(mapper.toEntity(categoria)));
     }
 
     @Override
@@ -32,20 +32,22 @@ public class CategoriaPersistenceAdapter implements CategoriaRepository {
 
     @Override
     public boolean existeNombre(String nombre) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'existeNombre'");
+       return jpaRepo.existsByNombreIgnoreCase(nombre);
     }
 
     @Override
-    public List<Categoria> buscarActivasOrdenadas() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'buscarActivasOrdenadas'");
+    public List<Categoria> buscarPorActivoOrdenadas(boolean activo) {
+        return jpaRepo.findByActivoOrderByNombre(activo).stream().map(mapper::toDomain).toList();
     }
 
     @Override
-    public List<Categoria> buscarInactivasOrdenadas() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'buscarInactivasOrdenadas'");
+    public List<Categoria> buscarTodas() {
+        
+        return jpaRepo.findAll().stream().map(mapper::toDomain).toList();
     }
-    
+
+    @Override
+    public boolean existeOtroPorNombre(String nombre, UUID idExcluir) {
+       return jpaRepo.existsByNombreIgnoreCaseAndIdNot(nombre, idExcluir);
+    }
 }

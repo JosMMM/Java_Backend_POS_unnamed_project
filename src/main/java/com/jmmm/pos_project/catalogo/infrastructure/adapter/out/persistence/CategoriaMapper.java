@@ -1,8 +1,11 @@
 package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
+import org.springframework.stereotype.Component;
+
 import com.jmmm.pos_project.catalogo.domain.categoria.Categoria;
 import com.jmmm.pos_project.catalogo.infrastructure.adapter.out.entity.CategoriaJpaEntity;
 
+@Component
 public class CategoriaMapper {
     
     Categoria toDomain(CategoriaJpaEntity entidad){

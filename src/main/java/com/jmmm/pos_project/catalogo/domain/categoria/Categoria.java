@@ -8,7 +8,7 @@ import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
 public class Categoria {
     private UUID id;
     private String nombre;
-    private String descripcion = null;
+    private String descripcion;
     private boolean activo;
     private LocalDateTime fechaCreado;
     private LocalDateTime fechaUltimaModificacion;

@@ -4,5 +4,6 @@ public enum PermisosCatalogo {
     CREAR_PRODUCTO,
     EDITAR_PRODUCTO, // campos basicos como nombre descripcion categoria
     MODIFICAR_PRECIOS,
-    MODIFICAR_ESTADOS
+    MODIFICAR_ESTADOS,
+    GESTIONAR_CATEGORIAS
 }

@@ -1,5 +1,6 @@
 package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,10 +34,11 @@ public class ProductoMapper {
             .map(i -> new ImagenEmbeddable(i.pathRelativo()))
             .collect(Collectors.toCollection(ArrayList::new)); // Reune los elementos en orden de aparicion en una coleccion, crea un nuevo tipo de coleccion con toCollection, en este caso ArrayList, especificando el metodo constructor new
 
+        BigDecimal mayoreo = (dominio.getPrecioMayoreo() == null) ? null : dominio.getPrecioMayoreo().cantidad();
         return new ProductoJpaEntity(dominio.getId(), dominio.getIdCategoria(), dominio.isActivo(),
          dominio.isRetornable(), dominio.getCodigoBarras(), dominio.getImporteRetornable().cantidad(), 
          dominio.getNombre(), dominio.getDescripcion(), dominio.getPrecioPublico().cantidad(), 
-         dominio.getPrecioMayoreo().cantidad(), imagenesEmbedded, dominio.getFechaCreado(),
+         mayoreo, imagenesEmbedded, dominio.getFechaCreado(),
          dominio.getFechaUltimaModificacion());
     }
 }
