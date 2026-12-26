@@ -115,4 +115,30 @@ public record Dinero (BigDecimal cantidad) implements Comparable<Dinero> {
         validar(otraCantidad);
         return compareTo(otraCantidad) <= 0;
     }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((cantidad == null) ? 0 : cantidad.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Dinero other = (Dinero) obj;
+        if (cantidad == null) {
+            if (other.cantidad != null)
+                return false;
+        } else if (cantidad.compareTo(other.cantidad) != 0)
+            return false;
+        return true;
+    }
+    
 }

@@ -11,8 +11,5 @@ public record ProductoPatchRequest(
     @NotBlank(message = "El codigo de barras de un producto no puede quedar vacia") String nuevoCodigoBarras, 
     String nuevaDescripcion, 
     UUID nuevaIdCategoria, 
-    boolean nuevoEsRetornable, 
     BigDecimal nuevoImporteRetornable
-) {
-    
-}
+) {}

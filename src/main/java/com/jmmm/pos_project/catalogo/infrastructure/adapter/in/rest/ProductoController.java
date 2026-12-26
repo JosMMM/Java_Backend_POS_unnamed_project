@@ -51,8 +51,8 @@ public class ProductoController {
     @PostMapping
     public ResponseEntity<ProductoResponse> crear(@RequestBody @Valid CrearProductoRequest request) {
        
-        ProductoResponse response = ProductoResponse.de(productoUseCase.crearProducto(temp, temp, request.idCategoria(), 
-            request.retornable(), request.importeRetornable(), request.codigoBarras(), 
+        ProductoResponse response = ProductoResponse.de(productoUseCase.crearProducto(temp, temp, request.idCategoria(),
+            request.importeRetornable(), request.codigoBarras(), 
             request.nombre(), request.descripcion(), request.precioPublico(), request.precioMayoreo()));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -65,7 +65,7 @@ public class ProductoController {
 
         Producto productoActualizado = productoUseCase.actualizarProducto(temp, temp, id, request.nuevoNombre(), 
         request.nuevoCodigoBarras(), request.nuevaDescripcion(), request.nuevaIdCategoria(), 
-        request.nuevoEsRetornable(), request.nuevoImporteRetornable());
+        request.nuevoImporteRetornable());
 
         return ResponseEntity.ok().body(ProductoResponse.de(productoActualizado));
     }
@@ -142,6 +142,15 @@ public class ProductoController {
 
         ResultadoPagina<ProductoResumen> responsePage = consultasUseCase.obtenerPaginaDeProductosPorNombre(nombre, new SolicitudPagina(page, size));
         return ResponseEntity.ok().body(responsePage);
+    }
+
+    @PostMapping("/liberar-codigo-de-barras/{id}")
+    public ResponseEntity<ProductoResponse> liberarCodigoBarras(@PathVariable UUID id){
+
+        ProductoResponse response = ProductoResponse
+        .de(productoUseCase.liberarCodigoBarrasDeProductoDesactivado(temp, temp, id)); 
+        
+        return ResponseEntity.ok().body(response);
     }
 }
 /* 

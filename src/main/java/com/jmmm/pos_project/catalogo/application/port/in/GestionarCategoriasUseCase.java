@@ -11,7 +11,7 @@ public interface  GestionarCategoriasUseCase {
     public Categoria actualizarCategoria(UUID idUsuario, UUID idSesion, UUID idCategoria,
         String nuevoNombre, String nuevaDescripcion);
 
-    public Categoria desactivarCategoria(UUID id);
+    public Categoria desactivarCategoria(UUID idUsuario, UUID idSesion, UUID id);
 
-    public Categoria reactivarCategoria(UUID id);
+    public Categoria reactivarCategoria(UUID idUsuario, UUID idSesion, UUID id);
 }

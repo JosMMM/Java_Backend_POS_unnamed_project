@@ -7,27 +7,27 @@ import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.time.LocalDateTime;
 
 public class Producto {
     private UUID id; 
-    private UUID idCategoria;
-    private boolean activo;
-    private boolean retornable; // <---------------- se tiene que remover -------------------------
-    private Dinero importeRetornable;
+    private UUID idCategoria; // opcional, nulo = no categoria
+    private boolean activo; 
+    private Dinero importeRetornable; // opcional, Dinero.cero = No es retornable
     private String codigoBarras;
     private String nombre;
-    private String descripcion;
+    private String descripcion; // opcional, "" = No descripcion
     private Dinero precioPublico;
-    private Dinero precioMayoreo;
-    private List<Imagen> imagenes;
+    private Dinero precioMayoreo; // opcional, Dinero.cero = No se vende por mayoreo
+    private List<Imagen> imagenes; // Opcional de 0 a 9 imagenes
     private LocalDateTime fechaCreado;
-    private LocalDateTime fechaUltimaModificacion;
+    private LocalDateTime fechaUltimaModificacion; // FechaCreado = FechaUltimaModificacion al crear
 
 
     protected  Producto(){}
     // Factory method
-    public static Producto crear(UUID idCategoria, boolean retornable, Dinero importeRetornable, String codigoBarras, 
+    public static Producto crear(UUID idCategoria, Dinero importeRetornable, String codigoBarras, 
         String nombre, String descripcion, Dinero precioPublico, Dinero precioMayoreo){
             // parametros obligatorios no vacios
             if(codigoBarras == null || codigoBarras.isBlank()) throw new ReglaDeNegocioException("Codigo de barras del producto es nulo o vacio");
@@ -37,7 +37,6 @@ public class Producto {
             //Reglas de negocio
             if(nombre.strip().length() < 3 || nombre.strip().length() > 200) throw new ReglaDeNegocioException("CATA-01",
             "El nombre del producto esta fuera del rango de 3 a 200 caracteres, " + nombre.strip().length());
-            if(!retornable && importeRetornable.esMayorQue(Dinero.CERO)) throw new ReglaDeNegocioException("CATA-", "Solo es puede ingresar un importe a un producto marcado como retornable");
             if(importeRetornable.esNegativo()) throw new ReglaDeNegocioException("El importe del retornable no puede ser negativo");
             if(!precioPublico.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-02",
                 "El precio al publico del producto es cero o negativo, "
@@ -54,67 +53,22 @@ public class Producto {
             if(codigoBarras.strip().length() > 50) throw new ReglaDeNegocioException("CATA-11", 
             "Codigo de barras muy largo, " + codigoBarras.length());
 
-        UUID productoId = UUID.randomUUID();
         Producto producto = new Producto();
-        producto.id = productoId;
+        producto.id = UUID.randomUUID();
         producto.idCategoria = idCategoria;
         producto.activo = true;
-        producto.retornable = retornable;
-        producto.importeRetornable = importeRetornable;
+        producto.importeRetornable = (importeRetornable == null || importeRetornable.esCero()) ? Dinero.CERO : importeRetornable;
         producto.codigoBarras = codigoBarras.strip();
         producto.nombre = nombre.strip();
-        producto.descripcion = (descripcion == null || descripcion.isBlank()) ? null : descripcion.strip();   
+        producto.descripcion = (descripcion == null || descripcion.isBlank()) ? "" : descripcion.strip();   
         producto.precioPublico = precioPublico;
-        producto.precioMayoreo = precioMayoreo;
+        producto.precioMayoreo = (precioMayoreo == null || precioMayoreo.esCero()) ? Dinero.CERO : precioMayoreo;
         producto.imagenes = new ArrayList<>(9);
         producto.fechaCreado = LocalDateTime.now();  
         producto.fechaUltimaModificacion = LocalDateTime.now();
 
         return producto;
     }
-// TEMPORAL: Para los test desactualizados: FALTA EL DINERO DEL IMPORTE!!
-    static Producto crear(UUID idCategoria, boolean retornable, String codigoBarras, 
-        String nombre, String descripcion, Dinero precioPublico, Dinero precioMayoreo){
-            // parametros obligatorios no vacios
-            if(codigoBarras == null || codigoBarras.isBlank()) throw new ReglaDeNegocioException("Codigo de barras del producto es nulo o vacio");
-            if(nombre == null || nombre.isBlank()) throw new ReglaDeNegocioException("Nombre del producto es nulo o vacio");    
-            if(precioPublico == null) throw new ReglaDeNegocioException("Precio al publico nulo");
-             //Reglas de negocio
-            if(nombre.strip().length() < 3 || nombre.strip().length() > 200) throw new ReglaDeNegocioException("CATA-01",
-            "El nombre del producto esta fuera del rango de 3 a 200 caracteres, " + nombre.strip().length());
-            if(!precioPublico.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-02",
-                "El precio al publico del producto es cero o negativo, "
-               + precioPublico.toString());
-            
-            if(precioMayoreo != null && precioMayoreo.esNegativo()) throw new ReglaDeNegocioException("CATA-02",
-                "El precio de mayoreo del producto negativo, "
-               + precioMayoreo.toString());
-
-            if(descripcion != null && descripcion.strip().length() > 300) throw new ReglaDeNegocioException("CATA-07",
-                "La descripcion dada del producto es mayor a 300 caracteres, "
-               + descripcion.length());
-
-            if(codigoBarras.strip().length() > 50) throw new ReglaDeNegocioException("CATA-11", 
-            "Codigo de barras muy largo, " + codigoBarras.length());
-
-        UUID productoId = UUID.randomUUID();
-        Producto producto = new Producto();
-        producto.id = productoId;
-        producto.idCategoria = idCategoria;
-        producto.activo = true;
-        producto.retornable = retornable;
-        producto.codigoBarras = codigoBarras.strip();
-        producto.nombre = nombre.strip();
-        producto.descripcion = (descripcion == null || descripcion.isBlank()) ? null : descripcion.strip();   
-        producto.precioPublico = precioPublico;
-        producto.precioMayoreo = precioMayoreo;
-        producto.imagenes = new ArrayList<>(9);
-        producto.fechaCreado = LocalDateTime.now();  
-        producto.fechaUltimaModificacion = LocalDateTime.now();
-
-        return producto;
-    }
-
 
     public void actualizarNombre(String nuevoNombre){
         if(nuevoNombre == null) throw new ReglaDeNegocioException("nuevo nombre nulo");
@@ -122,29 +76,38 @@ public class Producto {
         if(nuevoNombre.length() < 3 || nuevoNombre.length() > 200) throw new ReglaDeNegocioException("CATA-01",
             "El nuevo nombre esta fuera del rango de 3 a 200 caracteres, " + nuevoNombre.length());
         
-        this.nombre = nuevoNombre;
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        if(nuevoNombre.compareTo(this.nombre) != 0){
+            this.nombre = nuevoNombre;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        } 
     }
 
+    // DEBERIA AGREGAR UN METODO PARA LIBERAR CODIGO DE BARRAS PARA UN PRODUCTO QUE YA FUE DESACTIVADO
     public void actualizarCodigoBarras(String nuevoCodigo){
         if(nuevoCodigo == null || nuevoCodigo.isBlank()) throw new ReglaDeNegocioException("Codigo de barras nulo o vacio");
-        if(nuevoCodigo.strip().length() > 50) throw new ReglaDeNegocioException("CATA-11", 
+        nuevoCodigo = nuevoCodigo.strip();
+        if(nuevoCodigo.length() > 50) throw new ReglaDeNegocioException("CATA-11", 
         "Codigo de barras muy largo" + nuevoCodigo.length());
 
-        this.codigoBarras = nuevoCodigo.strip();
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        if(this.codigoBarras == null || nuevoCodigo.compareTo(this.codigoBarras) != 0){
+            this.codigoBarras = nuevoCodigo;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
+        
     }
 
     public void actualizarDescripcion(String nuevaDescripcion){
-        if(nuevaDescripcion != null){
-            nuevaDescripcion = nuevaDescripcion.strip();
-            if(nuevaDescripcion.length() > 300){
-                throw new ReglaDeNegocioException("CATA-07",
-                "La nueva descripcion excede 300 caracteres, " + nuevaDescripcion.length());
-            }
+        // Normalizacion de campo que puede removerse
+        nuevaDescripcion = (nuevaDescripcion == null || nuevaDescripcion.isBlank()) ? "" : nuevaDescripcion.strip(); 
+        if(nuevaDescripcion.length() > 300){
+            throw new ReglaDeNegocioException("CATA-07",
+            "La nueva descripcion excede 300 caracteres, " + nuevaDescripcion.length());
         }
-        this.descripcion = (nuevaDescripcion == null || nuevaDescripcion.isBlank()) ? null : nuevaDescripcion;
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        
+        if(!Objects.equals(nuevaDescripcion, this.descripcion)){
+            this.descripcion = nuevaDescripcion;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
     }
 
     public void actualizarPrecioPublico(Dinero nuevoPrecioPublico){
@@ -152,22 +115,28 @@ public class Producto {
         if(!nuevoPrecioPublico.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-03",
         "El nuevo precio es cero o negativo, " + nuevoPrecioPublico.toString());
 
-        this.precioPublico = nuevoPrecioPublico;
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        if(!Objects.equals(nuevoPrecioPublico, this.precioPublico)){
+            this.precioPublico = nuevoPrecioPublico;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
     }
 
     public void actualizarPrecioMayoreo(Dinero nuevoPrecioMayoreo){
         if(nuevoPrecioMayoreo != null && nuevoPrecioMayoreo.esNegativo()) throw new ReglaDeNegocioException("CATA-03",
             "El nuevo precio es negativo, " + nuevoPrecioMayoreo.toString());
         
-        this.precioMayoreo = nuevoPrecioMayoreo;
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        if(!Objects.equals(nuevoPrecioMayoreo, this.precioMayoreo) && !(nuevoPrecioMayoreo == null && this.precioMayoreo.esCero())){
+            this.precioMayoreo = (nuevoPrecioMayoreo == null || nuevoPrecioMayoreo.esCero()) ? Dinero.CERO : nuevoPrecioMayoreo;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
     }
 
     public void actualizarCategoria(UUID nuevaIdCategoria){
 
-        this.idCategoria = nuevaIdCategoria;
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        if(!Objects.equals(nuevaIdCategoria, this.idCategoria)){
+            this.idCategoria = nuevaIdCategoria;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
     }
 
     public void  agregarImagen(Imagen nuevaImagen){
@@ -208,22 +177,28 @@ public class Producto {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
     
-    public void actualizarEsRetornable(boolean nuevoEsRetornable){
-        this.retornable = nuevoEsRetornable;
-        this.fechaUltimaModificacion = LocalDateTime.now();
-    }
 
     public void actualizarImporteRetornable(Dinero nuevoImporte){
-        if(nuevoImporte != null && nuevoImporte.esNegativo()) throw new ReglaDeNegocioException("CATA-","El nuevo importe es negativo");
-        if(!this.retornable && nuevoImporte != null && nuevoImporte.esMayorOIgualQue(Dinero.CERO)) throw new ReglaDeNegocioException("CATA-","Importe a agregar en producto que no esta marcado como retornable");
-        if(this.retornable && (nuevoImporte == null || nuevoImporte.esCero())) throw new ReglaDeNegocioException("CATA-","Eliminar importe de un producto que esta marcado como retornable");
+        if(nuevoImporte != null && nuevoImporte.esNegativo()) 
+            throw new ReglaDeNegocioException("CATA-","El nuevo importe es negativo");
 
-        this.importeRetornable = nuevoImporte;
-        this.fechaUltimaModificacion = LocalDateTime.now();
+        if(!Objects.equals(nuevoImporte, this.importeRetornable) && !(nuevoImporte == null && this.importeRetornable.esCero())){
+            this.importeRetornable = (nuevoImporte == null || nuevoImporte.esCero()) ? Dinero.CERO : nuevoImporte;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
+    }
+
+    public void liberarCodigoBarras(){
+
+        if(this.activo) throw new ReglaDeNegocioException("No se puede liberar codigo de barras sobre producto activo");
+        if(this.codigoBarras != null){
+            this.codigoBarras = null;
+            this.fechaUltimaModificacion = LocalDateTime.now();
+        }
     }
 
     // Solo para mappear de entidad a dominio
-    public static Producto reconstruir(UUID id, UUID idCategoria, boolean activo, boolean retornable, 
+    public static Producto reconstruir(UUID id, UUID idCategoria, boolean activo, 
         Dinero importeRetornable, String codigoBarras, String nombre, String descripcion, 
         Dinero precioPublico, Dinero precioMayoreo, List<Imagen> imagenes,
         LocalDateTime fechaCreado, LocalDateTime fechaUltimaModificacion){
@@ -232,7 +207,6 @@ public class Producto {
         p.id = id; 
         p.idCategoria = idCategoria;
         p.activo = activo;
-        p.retornable = retornable;
         p.importeRetornable = importeRetornable;
         p.codigoBarras = codigoBarras;
         p.nombre = nombre;
@@ -256,10 +230,6 @@ public class Producto {
 
     public boolean isActivo() {
         return activo;
-    }
-
-    public boolean isRetornable() {
-        return retornable;
     }
 
     public Dinero getImporteRetornable(){

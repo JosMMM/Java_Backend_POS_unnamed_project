@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.jmmm.pos_project.catalogo.application.port.in.ConsultarCategoriasQuery;
@@ -61,7 +60,7 @@ public class CategoriaController {
     @PatchMapping("/desactivar/{id}")
     public ResponseEntity<CategoriaResponse> desactivar(@PathVariable UUID id){
 
-        CategoriaResponse response = CategoriaResponse.de(categoriasUseCase.desactivarCategoria(id));
+        CategoriaResponse response = CategoriaResponse.de(categoriasUseCase.desactivarCategoria(temp, temp, id));
 
         return ResponseEntity.ok().body(response);
     }
@@ -69,7 +68,7 @@ public class CategoriaController {
     @PatchMapping("/reactivar/{id}")
     public ResponseEntity<CategoriaResponse> reactivar(@PathVariable UUID id){
 
-        CategoriaResponse response = CategoriaResponse.de(categoriasUseCase.reactivarCategoria(id));
+        CategoriaResponse response = CategoriaResponse.de(categoriasUseCase.reactivarCategoria(temp, temp, id));
 
         return ResponseEntity.ok().body(response);
     }

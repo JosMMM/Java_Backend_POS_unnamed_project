@@ -34,7 +34,7 @@ public interface ProductoJpaRepository extends JpaRepository<ProductoJpaEntity, 
     boolean existsByIdCategoriaAndActivoIsTrue(UUID idCategoria);
 
     @Query("""
-    select new com.jmmm.pos_project.catalogo.application.dto.ProductoResumen (p.id, p.codigoBarras, p.nombre, p.precioPublico, p.idCategoria, p.retornable, p.activo)
+    select new com.jmmm.pos_project.catalogo.application.dto.ProductoResumen (p.id, p.codigoBarras, p.nombre, p.precioPublico, p.idCategoria, p.activo)
     from ProductoJpaEntity p
     """)
     Page<ProductoResumen> recuperarTodoPaginado(Pageable pageable);

@@ -11,9 +11,6 @@ public record CrearProductoRequest(
 
     UUID idCategoria,
 
-    boolean retornable,
-
-    //@Positive(message =  "El precio de importe del producto debe ser mayor a cero")
     BigDecimal importeRetornable,
 
     @NotBlank(message = "Se debe ingresar un codigo de barras para el producto")
@@ -28,9 +25,5 @@ public record CrearProductoRequest(
     @Positive(message = "El precio al publico del producto debe ser mayor a cero")
     BigDecimal precioPublico,
 
-    //@Positive(message = "El precio al publico por mayoreo del producto debe ser mayor a cero")
     BigDecimal precioMayoreo
-
-) {
-    
-}
+) {}

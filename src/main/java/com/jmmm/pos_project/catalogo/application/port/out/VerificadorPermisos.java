@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public interface VerificadorPermisos {
     
-    public boolean autenticar(UUID idUsuario, PermisosCatalogo permiso);
+    public boolean verificarPermiso(UUID idUsuario, PermisosCatalogo permiso);
 }

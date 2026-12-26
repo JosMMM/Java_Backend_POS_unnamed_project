@@ -23,7 +23,7 @@ public class ProductoMapper {
             .map(i -> new Imagen(i.pathRelativo())).toList();
 
         return Producto.reconstruir(entidad.getId(), entidad.getIdCategoria(), entidad.isActivo(),
-         entidad.isRetornable(), Dinero.de(entidad.getImporteRetornable()), entidad.getCodigoBarras(), 
+         Dinero.de(entidad.getImporteRetornable()), entidad.getCodigoBarras(), 
          entidad.getNombre(), entidad.getDescripcion(), Dinero.de(entidad.getPrecioPublico()), 
          Dinero.de(entidad.getPrecioMayoreo()), imagenesDominio, entidad.getFechaCreado(), 
          entidad.getFechaUltimaModificacion());
@@ -36,7 +36,7 @@ public class ProductoMapper {
 
         BigDecimal mayoreo = (dominio.getPrecioMayoreo() == null) ? null : dominio.getPrecioMayoreo().cantidad();
         return new ProductoJpaEntity(dominio.getId(), dominio.getIdCategoria(), dominio.isActivo(),
-         dominio.isRetornable(), dominio.getCodigoBarras(), dominio.getImporteRetornable().cantidad(), 
+         dominio.getCodigoBarras(), dominio.getImporteRetornable().cantidad(), 
          dominio.getNombre(), dominio.getDescripcion(), dominio.getPrecioPublico().cantidad(), 
          mayoreo, imagenesEmbedded, dominio.getFechaCreado(),
          dominio.getFechaUltimaModificacion());

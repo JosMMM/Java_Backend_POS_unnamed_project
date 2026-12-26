@@ -10,7 +10,6 @@ public record ProductoResumen (
     String codigoBarras, 
     String nombre, 
     BigDecimal precioPublico,
-    UUID idCategoria, 
-    boolean retornable, 
+    UUID idCategoria,  
     boolean activo
 ){}

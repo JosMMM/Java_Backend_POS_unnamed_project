@@ -1,7 +1,7 @@
 package com.jmmm.pos_project.catalogo.application.service;
 
 import java.math.BigDecimal;
-import java.util.Objects;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.jmmm.pos_project.catalogo.application.dto.ProductoResumen;
 import com.jmmm.pos_project.catalogo.application.port.in.ConsultarProductosQuery;
 import com.jmmm.pos_project.catalogo.application.port.in.GestionarProductosUseCase;
+import com.jmmm.pos_project.catalogo.application.port.out.AutenticadorSesion;
 import com.jmmm.pos_project.catalogo.application.port.out.CategoriaRepository;
 import com.jmmm.pos_project.catalogo.application.port.out.PermisosCatalogo;
 import com.jmmm.pos_project.catalogo.application.port.out.ProductoConsultasPaginadas;
@@ -24,6 +25,7 @@ import com.jmmm.pos_project.shared.application.SolicitudPagina;
 import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 import com.jmmm.pos_project.shared.domain.valueObject.DineroMapper;
 import com.jmmm.pos_project.shared.exception.ConflictException;
+import com.jmmm.pos_project.shared.exception.ForbiddenException;
 import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
 import com.jmmm.pos_project.shared.exception.UnauthorizedException;
 
@@ -35,14 +37,16 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
     private final CategoriaRepository categoriaRepo;
     private final VerificadorPermisos verificador;
     private final ProductoConsultasPaginadas consultasPaginadas;
+    private final AutenticadorSesion autenticador;
 
     public ProductoService(ProductoRepository productoRepo, CategoriaRepository categoriaRepo, 
-        VerificadorPermisos verificador, ProductoConsultasPaginadas consultasPaginadas){
+        VerificadorPermisos verificador, ProductoConsultasPaginadas consultasPaginadas, AutenticadorSesion autenticador){
         
         this.productoRepo = productoRepo;
         this.categoriaRepo = categoriaRepo;
         this.verificador = verificador;
         this.consultasPaginadas = consultasPaginadas;
+        this.autenticador = autenticador;
     }
 
     private void comprobarCategoriaActiva(UUID id){
@@ -54,25 +58,33 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         }
     }
 
+    // bosquejo de como se deberia validar que el usuario existe y tiene el permiso necesario
+    // deberia hacerse en 2 pasos: validar usuario existente activo y que tenga el permiso o rol necesario
+    // distincion de unauthorized vs forbidden
+    private void validar(UUID idUsuario, UUID idSesion, PermisosCatalogo permiso, String accion){
+
+        if(!autenticador.autenticarSesion(idUsuario, idSesion))
+           throw new UnauthorizedException("No se pudo autenticar el usuario o sesion");
+
+        if(!verificador.verificarPermiso(idUsuario, permiso))
+            throw new ForbiddenException("Accion "+accion+" no permitida para el usuario");
+    }
+
     @Override
     // El controller invoca al caso de uso de crear un producto cuando recibe un post con contenido
     // sping enlaza la implementacion del caso de uso con este metodo que coordina el dominio
     // reglas de unicidad necesarias del dominio e invoca metodos de contrato del repository
     // para persistir o recuperar lo que sea necesario sin llamar a la implementacion directamente
-    public Producto crearProducto(UUID idUsuario, UUID idSesion, UUID idCategoria, boolean retornable,
+    public Producto crearProducto(UUID idUsuario, UUID idSesion, UUID idCategoria,
         BigDecimal importeRetornable, String codigoBarras, String nombre, String descripcion,
         BigDecimal precioPublico, BigDecimal precioMayoreo){
-        
-        // bosquejo de como se deberia validar que el usuario existe y tiene el permiso necesario
-        // deberia hacerse en 2 pasos: validar usuario existente activo y que tenga el permiso o rol necesario
-        // distincion de unauthorized vs forbidden
-        if(!verificador.autenticar(idUsuario, PermisosCatalogo.CREAR_PRODUCTO))
-            throw new UnauthorizedException("Accion crear producto no validada para el usuario");
+       
+        validar(idUsuario, idSesion, PermisosCatalogo.CREAR_PRODUCTO, "crear producto");
         
         comprobarCategoriaActiva(idCategoria);
         // primero crear la entidad dominio y despues verificar unicidad para evitar que se rompa
         // si los parametros como strings no estan normalizados y no detectarian que son el mismo
-        Producto nuevoProducto = Producto.crear(idCategoria, retornable, DineroMapper.toDinero(importeRetornable), 
+        Producto nuevoProducto = Producto.crear(idCategoria, DineroMapper.toDinero(importeRetornable), 
             codigoBarras, nombre, descripcion, DineroMapper.toDinero(precioPublico), DineroMapper.toDinero(precioMayoreo));
 
         if(productoRepo.existeCodigoBarras(nuevoProducto.getCodigoBarras())) throw new ConflictException("Ya existe un producto con este codigo de barras");
@@ -83,85 +95,58 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
 
     @Override
     public Producto actualizarProducto(UUID idUsuario, UUID idSesion, UUID idProducto, String nuevoNombre,
-        String nuevoCodigoBarras, String nuevaDescripcion, UUID nuevaIdCategoria, boolean nuevoEsRetornable,
+        String nuevoCodigoBarras, String nuevaDescripcion, UUID nuevaIdCategoria,
         BigDecimal nuevoImporteRetornable) {
             
-        // validar usuario y permisos cuando exista
-        if(!verificador.autenticar(idUsuario, PermisosCatalogo.EDITAR_PRODUCTO))
-        throw new UnauthorizedException("Accion crear producto no validada para el usuario");
+        validar(idUsuario, idSesion, PermisosCatalogo.EDITAR_PRODUCTO, "actualizar producto");
 
-        boolean actualizado = false;
-
+        // Simplificacion, obtener fechaUltimaModificacion y guardar antes de invocar metodos del dominio
+        // Si algo verdaderamente cambio la fechaUltimaModificacion sera diferente
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
-
+        if(!producto.isActivo()) throw new ConflictException("No se puede editar un producto desactivado, solo se puede liberar su codigo de barras");
+        LocalDateTime antes = producto.getFechaUltimaModificacion();
+ 
         nuevoNombre = nuevoNombre.strip();
-        if (!nuevoNombre.equals(producto.getNombre())) {
-            if (productoRepo.existeOtroPorNombre(nuevoNombre, idProducto)) throw new ConflictException("Ya existe otro producto activo con este nombre");
-            producto.actualizarNombre(nuevoNombre); 
-            actualizado = true;
-        }
+        if (productoRepo.existeOtroPorNombre(nuevoNombre, idProducto)) throw new ConflictException("Ya existe otro producto activo con este nombre");
+        producto.actualizarNombre(nuevoNombre); 
 
         nuevoCodigoBarras = nuevoCodigoBarras.strip();
-        if (!nuevoCodigoBarras.equals(producto.getCodigoBarras())) {                              // antes estaba invertido
-            if (productoRepo.existeOtroPorCodigoBarras(nuevoCodigoBarras, idProducto)) throw new ConflictException("Ya existe otro producto activo con este codigo de barras");
-            producto.actualizarCodigoBarras(nuevoCodigoBarras); 
-            actualizado = true;
-        }
-
-        // Descripcion es opcional y puede llegar vacia
-        nuevaDescripcion = (nuevaDescripcion == null || nuevaDescripcion.isBlank()) ? null : nuevaDescripcion.strip();
-        if (!Objects.equals(nuevaDescripcion, producto.getDescripcion())) { producto.actualizarDescripcion(nuevaDescripcion);
-            actualizado = true; 
-        }
-
-        if (!Objects.equals(nuevaIdCategoria, producto.getIdCategoria())) {
-            comprobarCategoriaActiva(nuevaIdCategoria);
-            producto.actualizarCategoria(nuevaIdCategoria); 
-            actualizado = true;                       
-        }
-
-        if(nuevoEsRetornable != producto.isRetornable()){
-            
-            producto.actualizarEsRetornable(nuevoEsRetornable);
-            actualizado = true;
-        }
-
-
-        if((nuevoImporteRetornable != null && producto.getImporteRetornable() != null && nuevoImporteRetornable.compareTo(producto.getImporteRetornable().cantidad()) != 0)
-            || (nuevoImporteRetornable != null && producto.getImporteRetornable() == null) || (nuevoImporteRetornable == null && producto.getImporteRetornable() != null)){
+        if (productoRepo.existeOtroPorCodigoBarras(nuevoCodigoBarras, idProducto)) throw new ConflictException("Ya existe otro producto activo con este codigo de barras");
+        producto.actualizarCodigoBarras(nuevoCodigoBarras); 
         
-            producto.actualizarImporteRetornable(DineroMapper.toDinero(nuevoImporteRetornable));
-            actualizado = true;
-        }
+        nuevaDescripcion = (nuevaDescripcion == null || nuevaDescripcion.isBlank()) ? "" : nuevaDescripcion.strip();
+        producto.actualizarDescripcion(nuevaDescripcion);
+        
+        comprobarCategoriaActiva(nuevaIdCategoria);
+        producto.actualizarCategoria(nuevaIdCategoria);          
+        
+        producto.actualizarImporteRetornable(DineroMapper.toDinero(nuevoImporteRetornable));
+
         // aplica cambios si algo realmente se actualizo o solo devuelve el mismo producto
-        return (actualizado) ? productoRepo.guardar(producto) : producto;
+        return (antes.isEqual(producto.getFechaUltimaModificacion())) ? producto : productoRepo.guardar(producto);
     }
 
     @Override
     public Producto actualizarPreciosProducto(UUID idUsuario, UUID idSesion, UUID idProducto, 
         BigDecimal nuevoPrecioPublico, BigDecimal nuevoPrecioMayoreo) {
         
-        boolean actualizado = false;
+        validar(idUsuario, idSesion, PermisosCatalogo.MODIFICAR_PRECIOS, "modificar precios de productos");
+
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
-
-        if(Dinero.de(nuevoPrecioPublico).compareTo(producto.getPrecioPublico()) != 0){
+        LocalDateTime antes = producto.getFechaUltimaModificacion();
             
-            producto.actualizarPrecioPublico(Dinero.de(nuevoPrecioPublico));
-            actualizado = true;
-        }
-
-        if(((nuevoPrecioMayoreo != null && producto.getPrecioMayoreo() != null && nuevoPrecioMayoreo.compareTo(producto.getPrecioMayoreo().cantidad()) != 0))
-            || (nuevoPrecioMayoreo != null && producto.getPrecioMayoreo() == null) || (nuevoPrecioMayoreo == null && producto.getPrecioMayoreo() != null)){
+        producto.actualizarPrecioPublico(Dinero.de(nuevoPrecioPublico));
         
-            producto.actualizarPrecioMayoreo(DineroMapper.toDinero(nuevoPrecioMayoreo));
-            actualizado = true;
-        }
-        return (actualizado) ? productoRepo.guardar(producto) : producto;
+        producto.actualizarPrecioMayoreo(DineroMapper.toDinero(nuevoPrecioMayoreo));
+
+        return (antes.isEqual(producto.getFechaUltimaModificacion())) ?  producto : productoRepo.guardar(producto);
     }
 
     @Override
     public Producto desactivarProducto(UUID idUsuario, UUID idSesion, UUID idProducto, boolean liberarCodigoBarras) {
         
+        validar(idUsuario, idSesion, PermisosCatalogo.MODIFICAR_ESTADOS, "desactivar productos");
+
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         if(!producto.isActivo()) throw new ConflictException("Este producto ya esta desactivado");
         
@@ -173,6 +158,8 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
     @Override
     public Producto reactivarProducto(UUID idUsuario, UUID idSesion, UUID idProducto, String nuevoCodigoBarras) {
         
+        validar(idUsuario, idSesion, PermisosCatalogo.MODIFICAR_ESTADOS, "reactivar productos");
+
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         if(producto.isActivo()) throw new ConflictException("Este producto ya esta activo");
         
@@ -223,5 +210,17 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         if(texto == null || texto.isBlank()) return obtenerPaginaDeProductos(true, solicitudPagina);
 
         return consultasPaginadas.buscarPorNombre(texto, solicitudPagina);
+    }
+
+    @Override
+    public Producto liberarCodigoBarrasDeProductoDesactivado(UUID idUsuario, UUID idSesion, UUID idProducto) {
+       
+        validar(idUsuario, idSesion, PermisosCatalogo.EDITAR_PRODUCTO, "liberar codigo de barras");
+
+        Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
+        LocalDateTime antes = producto.getFechaUltimaModificacion();
+
+        producto.liberarCodigoBarras();
+        return (antes.isEqual(producto.getFechaUltimaModificacion())) ? producto : productoRepo.guardar(producto);
     }
 }

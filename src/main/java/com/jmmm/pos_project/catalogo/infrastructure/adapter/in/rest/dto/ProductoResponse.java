@@ -6,12 +6,11 @@ import java.util.UUID;
 
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
 
-
+// Pendiente: imagenes
 public record ProductoResponse(
     UUID idProducto, 
     UUID idCategoria,
     boolean activo,
-    boolean retornable,
     BigDecimal importeRetornable,
     String codigoBarras,
     String nombre,
@@ -27,7 +26,6 @@ public record ProductoResponse(
         producto.getId(), 
         producto.getIdCategoria(), 
         producto.isActivo(),
-        producto.isRetornable(), 
         producto.getImporteRetornable().cantidad(), 
         producto.getCodigoBarras(), 
         producto.getNombre(), 
@@ -36,6 +34,5 @@ public record ProductoResponse(
         producto.getPrecioMayoreo().cantidad(), 
         producto.getFechaCreado(), 
         producto.getFechaUltimaModificacion());
-    }
-    
+    }  
 }

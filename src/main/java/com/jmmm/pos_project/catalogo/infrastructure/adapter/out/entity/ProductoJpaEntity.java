@@ -31,7 +31,6 @@ public class ProductoJpaEntity {
     @Id UUID id;
     @Column(name = "id_categoria") UUID idCategoria;
     @Column(name = "esta_activo", nullable = false) boolean activo;
-    @Column(name = "producto_retornable", nullable = false) boolean retornable;
     @Column(name = "codigo_de_barras") String codigoBarras;
     @Column(name = "importe_por_retornable", precision = 12, scale = 2) BigDecimal importeRetornable;
     @Column(nullable = false) String nombre;
