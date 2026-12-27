@@ -9,7 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.time.LocalDateTime;
-
+/**
+ * 
+ * Aggregate root Producto modelado de acuerdo al contexto del negocio
+ * @author JMMM
+ */
 public class Producto {
     private UUID id; 
     private UUID idCategoria; // opcional, nulo = no categoria
@@ -26,7 +30,18 @@ public class Producto {
 
 
     protected  Producto(){}
-    // Factory method
+
+    /**
+    * Factory method para crear un nuevo producto de dominio, se validan las reglas de negocio: CATA-01, 02, 07, 09 y 11
+    * @param idCategoria UUID perteneciente a una categoria existente activa
+    * @param importeRetornable Monto no negativo de la clase Dinero. Si es cero equivale a que el producto no es un retornable
+    * @param codigoBarras String unico no mayor a 50 caracteres que identifica en el negocio el producto
+    * @param nombre String nombre del producto unico de entre 3 a 200 caracteres
+    * @param descripcion String descripcion opcional del producto, no mayor a 300 caracteres. Si no hay descripcion se crea un string vacio
+    * @param precioPublico Monto de Dinero mayor a cero del precio al que el producto se vende al publico
+    * @param precioMayoreo Monto de Dinero no negativo del precio al que el producto se vende por mayoreo al publico. Si es cero equivale a que el producto no se vende por mayoreo
+    * @return Producto valido con un id asignado y activo al momento
+    */
     public static Producto crear(UUID idCategoria, Dinero importeRetornable, String codigoBarras, 
         String nombre, String descripcion, Dinero precioPublico, Dinero precioMayoreo){
             // parametros obligatorios no vacios
@@ -70,6 +85,10 @@ public class Producto {
         return producto;
     }
 
+    /**
+     * Modifica el nombre del producto, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevoNombre String no nulo de 3 a 200 caracteres
+     */
     public void actualizarNombre(String nuevoNombre){
         if(nuevoNombre == null) throw new ReglaDeNegocioException("nuevo nombre nulo");
         nuevoNombre = nuevoNombre.strip();
@@ -82,7 +101,10 @@ public class Producto {
         } 
     }
 
-    // DEBERIA AGREGAR UN METODO PARA LIBERAR CODIGO DE BARRAS PARA UN PRODUCTO QUE YA FUE DESACTIVADO
+    /**
+     * Modifica el codigo de barras del producto, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevoCodigo String que puede ser vacio o nulo no mayor a 50 caracteres
+     */
     public void actualizarCodigoBarras(String nuevoCodigo){
         if(nuevoCodigo == null || nuevoCodigo.isBlank()) throw new ReglaDeNegocioException("Codigo de barras nulo o vacio");
         nuevoCodigo = nuevoCodigo.strip();
@@ -96,6 +118,10 @@ public class Producto {
         
     }
 
+    /**
+     * Agregaga, remueve o modifica descripcion del producto, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevaDescripcion String que puede ser nulo o vacio no mayor a 300 caracteres
+     */
     public void actualizarDescripcion(String nuevaDescripcion){
         // Normalizacion de campo que puede removerse
         nuevaDescripcion = (nuevaDescripcion == null || nuevaDescripcion.isBlank()) ? "" : nuevaDescripcion.strip(); 
@@ -110,6 +136,10 @@ public class Producto {
         }
     }
 
+    /**
+     * Modifica precio de venta al publico del producto, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevoPrecioPublico Monto de Dinero mayor a cero
+     */
     public void actualizarPrecioPublico(Dinero nuevoPrecioPublico){
         if(nuevoPrecioPublico == null) throw new ReglaDeNegocioException("Nuevo precio unitario nulo");
         if(!nuevoPrecioPublico.esMayorQueCero()) throw new ReglaDeNegocioException("CATA-03",
@@ -121,6 +151,10 @@ public class Producto {
         }
     }
 
+    /**
+     * Modifica precio de venta al publico por mayoreo del producto, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevoPrecioMayoreo Monto de Dinero no negativo. Si es cero el producto no se vende por mayoreo
+     */
     public void actualizarPrecioMayoreo(Dinero nuevoPrecioMayoreo){
         if(nuevoPrecioMayoreo != null && nuevoPrecioMayoreo.esNegativo()) throw new ReglaDeNegocioException("CATA-03",
             "El nuevo precio es negativo, " + nuevoPrecioMayoreo.toString());
@@ -131,6 +165,10 @@ public class Producto {
         }
     }
 
+    /**
+     * Agrega, elimina o modifica la categoria a la que pertenece el producto, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevaIdCategoria UUID de la categoria existente y activa o null para remover la categoria
+     */
     public void actualizarCategoria(UUID nuevaIdCategoria){
 
         if(!Objects.equals(nuevaIdCategoria, this.idCategoria)){
@@ -139,6 +177,10 @@ public class Producto {
         }
     }
 
+    /**
+     * Agrega imagenes al producto que seran visibles en el catalogo en la aplicacion cliente/frontend
+     * @param nuevaImagen Hasta 9 Imagenes (Value Objects) que contienen el path relativo donde se almacene la imagen en el directorio del sistema
+     */
     public void  agregarImagen(Imagen nuevaImagen){
         if(nuevaImagen == null) throw new ReglaDeNegocioException("nueva imagen nulo");
         if(this.imagenes.size() == 9) throw new ReglaDeNegocioException("CATA-05",
@@ -149,6 +191,10 @@ public class Producto {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    /**
+     * Elimina una imagen del producto
+     * @param ordenImagen El numero de la imagen a remover
+     */
     public void removerImagen(int ordenImagen){
         if(ordenImagen < 0 || ordenImagen >= this.imagenes.size()) throw new ReglaDeNegocioException("CATA-06",
         "Orden fuera del rango" + ordenImagen);
@@ -157,6 +203,10 @@ public class Producto {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    /**
+     * Desactiva producto como alternativa a una eliminacion verdadera (soft delete)
+     * @param liberarCodigoBarras opcion para liberar el codigo de barras y permitir su reutilizacion
+     */
     public void desactivarProducto(boolean liberarCodigoBarras){
         if(liberarCodigoBarras) this.codigoBarras = null;
         
@@ -164,6 +214,10 @@ public class Producto {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    /**
+     * Reactiva un producto para volver a cargar en el cliente/frontend y permitir su venta de nuevo
+     * @param nuevoCodigoBarras Un nuevo codigo de barras si se habia liberado al desactivar
+     */
     public void activarProducto(String nuevoCodigoBarras){
         if(this.codigoBarras == null){
             if(nuevoCodigoBarras == null || nuevoCodigoBarras.isBlank()) throw new ReglaDeNegocioException("CATA-08",
@@ -177,7 +231,10 @@ public class Producto {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
     
-
+    /**
+     * Agrega, elimina o modifica el importe por producto retornable, actualiza fecha de ultima modificacion si realmente cambio
+     * @param nuevoImporte monto de Dinero no negativo. Si es cero el producto no se marca como retornable
+     */
     public void actualizarImporteRetornable(Dinero nuevoImporte){
         if(nuevoImporte != null && nuevoImporte.esNegativo()) 
             throw new ReglaDeNegocioException("CATA-","El nuevo importe es negativo");
@@ -188,6 +245,9 @@ public class Producto {
         }
     }
 
+    /**
+     * Libera el codigo de barras de un producto ya desactivado
+     */
     public void liberarCodigoBarras(){
 
         if(this.activo) throw new ReglaDeNegocioException("No se puede liberar codigo de barras sobre producto activo");
@@ -197,7 +257,22 @@ public class Producto {
         }
     }
 
-    // Solo para mappear de entidad a dominio
+    /**
+     * USO EXCLUSIVO PARA MAPEAR DE PRODUCTO JPA ENTITY A PRODUCTO DE DOMINIO
+     * @param id
+     * @param idCategoria
+     * @param activo
+     * @param importeRetornable
+     * @param codigoBarras
+     * @param nombre
+     * @param descripcion
+     * @param precioPublico
+     * @param precioMayoreo
+     * @param imagenes
+     * @param fechaCreado
+     * @param fechaUltimaModificacion
+     * @return El producto recuperado de la BD convertido a entidad de dominio
+     */
     public static Producto reconstruir(UUID id, UUID idCategoria, boolean activo, 
         Dinero importeRetornable, String codigoBarras, String nombre, String descripcion, 
         Dinero precioPublico, Dinero precioMayoreo, List<Imagen> imagenes,

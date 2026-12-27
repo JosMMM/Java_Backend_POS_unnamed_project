@@ -4,7 +4,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
-
+/**
+ * 
+ * Aggregate root Categorias para agrupar productos
+ * @author JMMM
+ */
 public class Categoria {
     private UUID id;
     private String nombre;
@@ -15,6 +19,12 @@ public class Categoria {
 
     private Categoria(){}
 
+    /**
+     * Factory method para crear una categoria validando reglas de negocio: CATA-09 y 10
+     * @param nombre String no nulo de entre 3 a 200 caracteres
+     * @param descripcion String opcional no mayor a 300 caracteres
+     * @return Categoria con id, activa y reglas de negocio validadas
+     */
     public static Categoria crear(String nombre, String descripcion){
         if(nombre == null){
             throw new ReglaDeNegocioException("El nombre es nulo");
@@ -40,6 +50,10 @@ public class Categoria {
         return categoria;
     }
 
+    /**
+     * Modifica el nombre de la categoria
+     * @param nuevoNombre String no nulo no mayor a 200 caracteres
+     */
     public void actualizarNombre(String nuevoNombre){
         if(nuevoNombre == null){
             throw new ReglaDeNegocioException("Parametro nulo");
@@ -53,6 +67,10 @@ public class Categoria {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
   
+    /**
+     * Agrega, elimina o modifica descripcion de la categoria
+     * @param nuevaDescripcion String opcional no mayor a 300 caracteres
+     */
     public void actualizarDescripcion(String nuevaDescripcion){
         if(nuevaDescripcion != null && nuevaDescripcion.strip().length() > 300) 
             throw new ReglaDeNegocioException("CATA-10", "La nueva descripcion dada excede los 300 caracteres");
@@ -61,16 +79,32 @@ public class Categoria {
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    /**
+     * Soft delete categoria
+     */
     public void desactivar(){
         this.activo = false;
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    /**
+     * Para volver a cargar la categoria en el cliente/frontend
+     */
     public void activar(){
         this.activo = true;
         this.fechaUltimaModificacion = LocalDateTime.now();
     }
 
+    /**
+     * USO EXCLUSIVO PARA MAPEAR DE CATEGORIA JPA ENTITTY A CATEGORIA DE DOMINIO
+     * @param id
+     * @param nombre
+     * @param descripcion
+     * @param activo
+     * @param fechaCreado
+     * @param fechaUltimaModificacion
+     * @return la categoria recuperada de la BD convertida a entidad de dominio
+     */
     public static Categoria reconstruir(UUID id, String nombre, String descripcion, boolean activo,
         LocalDateTime fechaCreado, LocalDateTime fechaUltimaModificacion){
         

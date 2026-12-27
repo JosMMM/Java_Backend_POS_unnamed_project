@@ -11,5 +11,5 @@ public interface ConsultarCategoriasQuery {
 
     public List<Categoria> listarCategorias(boolean activo); 
 
-    public List<Categoria> listarTodasCategorias(); // falta en repository
+    public List<Categoria> listarTodasCategorias();
 }

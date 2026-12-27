@@ -75,7 +75,7 @@ public class ProductoController {
     @PostMapping
     public ResponseEntity<ProductoResponse> crear(@RequestBody @Valid CrearProductoRequest request) {
        
-        log.info(AZUL + "CREANDO PRODUCTO CON EL NOMBRE " + request.nombre() + RESET); 
+        log.info(AZUL + " PETICION PARA CREAR PRODUCTO CON EL NOMBRE " + request.nombre() + RESET); 
         ProductoResponse response = ProductoResponse.de(productoUseCase.crearProducto(temp, temp, request.idCategoria(),
             request.importeRetornable(), request.codigoBarras(), 
             request.nombre(), request.descripcion(), request.precioPublico(), request.precioMayoreo()));
@@ -95,7 +95,7 @@ public class ProductoController {
         @PathVariable UUID id,
         @RequestBody @Valid ProductoPatchRequest request){
 
-        log.info(AZUL + "ACTUALIZANDO DETALLES DEL PRODUCTO CON ID " + id + RESET);
+        log.info(AZUL + "PETICION PARA ACTUALIZAR DETALLES DEL PRODUCTO CON ID " + id + RESET);
         Producto productoActualizado = productoUseCase.actualizarProducto(temp, temp, id, request.nuevoNombre(), 
         request.nuevoCodigoBarras(), request.nuevaDescripcion(), request.nuevaIdCategoria(), 
         request.nuevoImporteRetornable());
@@ -109,7 +109,7 @@ public class ProductoController {
         @PathVariable UUID id,
         @RequestBody @Valid ProductoPreciosPatchRequest request){
 
-        log.info(AZUL + "ACTUALIZANDO PRECIOS DEL PRODUCTO CON ID "+ id + RESET);
+        log.info(AZUL + "PETICION PARA ACTUALIZAR PRECIOS DEL PRODUCTO CON ID "+ id + RESET);
         Producto productoActualizado = productoUseCase.actualizarPreciosProducto(temp, temp, id, 
             request.precioPublico(), request.precioMayoreo());
 
@@ -122,7 +122,7 @@ public class ProductoController {
         @PathVariable UUID id,
         @RequestBody DesactivarProductoPatchRequest request){
 
-        log.info(AZUL + "DESACTIVANDO PRODUCTO CON ID " + id + RESET);
+        log.info(AZUL + "PETICION PARA DESACTIVAR PRODUCTO CON ID " + id + RESET);
         Producto productoActualizado = productoUseCase.desactivarProducto(temp, temp, id, request.liberarCodigoBarras());
         
         log.info(VERDE + "PRODUCTO " + id + " DESACTIVADO" + RESET);
@@ -134,7 +134,7 @@ public class ProductoController {
         @PathVariable UUID id,
         @RequestBody ReactivarProductoPatchRequest request){
 
-        log.info(AZUL + "REACTIVANDO PRODUCTO CON ID " + id + RESET);
+        log.info(AZUL + "PETICION PARA REACTIVAR PRODUCTO CON ID " + id + RESET);
         Producto productoActualizado = productoUseCase.reactivarProducto(temp, temp, id, request.nuevoCodigoBarras());
         log.info(VERDE + "PRODUCTO " + id + " ACTIVADO" + RESET);
         return ResponseEntity.ok().body(ProductoResponse.de(productoActualizado));
@@ -143,7 +143,7 @@ public class ProductoController {
     @GetMapping("/id/{id}")
     public ResponseEntity<ProductoResponse> obtener(@PathVariable UUID id) {
 
-        log.info(AZUL + "BUSCANDO PRODUCTO CON ID " + id + RESET);
+        log.info(AZUL + "PETICION PARA BUSCAR PRODUCTO CON ID " + id + RESET);
         ProductoResponse response = ProductoResponse.de(consultasUseCase.obtenerProducto(id));
         log.info(VERDE + "PRODUCTO " + id + " ENCONTRADO" + RESET);
         return ResponseEntity.ok().body(response);
@@ -152,7 +152,7 @@ public class ProductoController {
     @GetMapping("/codigo-de-barras/{codigo}")
     public ResponseEntity<ProductoResponse> buscarPorCodigo(@PathVariable String codigo) {
 
-        log.info(AZUL + "BUSCANDO PRODUCTO CON CODIGO DE BARRAS " + codigo + RESET);
+        log.info(AZUL + "PETICION PARA BUSCAR PRODUCTO CON CODIGO DE BARRAS " + codigo + RESET);
         ProductoResponse response = ProductoResponse.de(consultasUseCase.buscarProductoPorCodigoBarras(codigo));
         log.info(VERDE + "PRODUCTO CON CODIGO DE BARRAS " + codigo + " ENCONTRADO" + RESET);
         return ResponseEntity.ok().body(response);
@@ -163,7 +163,7 @@ public class ProductoController {
         @RequestParam(defaultValue = PAGINA_INICIAL) @Min(value = 0) int page,
         @RequestParam(defaultValue = TAMANO) @Min(value = 1) @Max(value = MAX_TAMANO) int size) {
 
-        log.info(AZUL + "PAGINANDO RESULTADOS DE PRODUCTOS, PAGINA " + page + " TAMAÑO " + size + RESET);
+        log.info(AZUL + "PETICION DE PAGINA DE RESULTADOS DE PRODUCTOS, NUMERO PAG. " + page + " TAMAÑO " + size + RESET);
         ResultadoPagina<ProductoResumen> responsePage = consultasUseCase.obtenerPaginaDeProductos(true, new SolicitudPagina(page, size));
         log.info(VERDE + "PAGINA " + page + " DE PRODUCTOS OBTENIDA" + RESET);
         return ResponseEntity.ok().body(responsePage);
@@ -175,7 +175,7 @@ public class ProductoController {
         @RequestParam(defaultValue = PAGINA_INICIAL) @Min(value = 0) int page,
         @RequestParam(defaultValue = TAMANO) @Min(value = 1) @Max(value = MAX_TAMANO) int size) {
 
-        log.info(AZUL + "PAGINANDO RESULTADOS DE PRODUCTOS CON ID DE CATEGORIA " + id + " PAGINA " + page + " TAMAÑO " + size + RESET);
+        log.info(AZUL + "PETICION DE PAGINA DE RESULTADOS DE PRODUCTOS CON ID DE CATEGORIA " + id + " NUMERO PAG. " + page + " TAMAÑO " + size + RESET);
         ResultadoPagina<ProductoResumen> responsePage = consultasUseCase.obtenerPaginaDeProductosPorCategoria(id, new SolicitudPagina(page, size));
         log.info(VERDE + "PAGINA " + page + " DE PRODUCTOS OBTENIDA" + RESET);
         return ResponseEntity.ok().body(responsePage);
@@ -187,7 +187,7 @@ public class ProductoController {
         @RequestParam(defaultValue = PAGINA_INICIAL) @Min(value = 0) int page,
         @RequestParam(defaultValue = TAMANO) @Min(value = 1) @Max(value = MAX_TAMANO) int size) {
 
-        log.info(AZUL + "PAGINANDO RESULTADOS DE PRODUCTOS CON NOMBRE " + nombre + " PAGINA " + page + " TAMAÑO " + size + RESET);
+        log.info(AZUL + "PETICION DE PAGINA DE RESULTADOS DE PRODUCTOS CON NOMBRE " + nombre + " NUMERO PAG. " + page + " TAMAÑO " + size + RESET);
         ResultadoPagina<ProductoResumen> responsePage = consultasUseCase.obtenerPaginaDeProductosPorNombre(nombre, new SolicitudPagina(page, size));
         log.info(VERDE + "PAGINA " + page + " DE PRODUCTOS OBTENIDA" + RESET);
         return ResponseEntity.ok().body(responsePage);
@@ -196,7 +196,7 @@ public class ProductoController {
     @PostMapping("/liberar-codigo-de-barras/{id}")
     public ResponseEntity<ProductoResponse> liberarCodigoBarras(@PathVariable UUID id){
 
-        log.info(AZUL + "LIBERANDO CODIGO DE PRODUCTO DESACTIVADO CON ID " + id + RESET);
+        log.info(AZUL + "PETICION PARA LIBERAR CODIGO DE PRODUCTO DESACTIVADO CON ID " + id + RESET);
         ProductoResponse response = ProductoResponse
         .de(productoUseCase.liberarCodigoBarrasDeProductoDesactivado(temp, temp, id)); 
         

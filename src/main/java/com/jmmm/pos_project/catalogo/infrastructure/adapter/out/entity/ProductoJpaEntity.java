@@ -26,6 +26,11 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "productos")
+/**
+ * 
+ * Contiene unicamente los campos del Producto con anotaciones para poder ser persistidas en la base de datos
+ * @author JMMM
+ */
 public class ProductoJpaEntity {
     
     @Id UUID id;

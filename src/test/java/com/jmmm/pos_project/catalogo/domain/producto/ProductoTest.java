@@ -27,15 +27,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
-/**
- * Convenciones de Producto:
- *  - idCategoria: null = sin categoria (unico opcional que admite null).
- *  - descripcion: "" = sin descripcion.   precioMayoreo: Dinero.CERO = no se vende por mayoreo.
- *  - importeRetornable: Dinero.CERO = no es retornable (ya no existe el campo "retornable").
- *  - Los metodos actualizar* no hacen nada (ni tocan la fecha) si el valor nuevo es igual al actual.
- *
- * "POSIBLE FALLO": comportamiento correcto que el codigo actual no cumple.
- */
 @DisplayName("Capa de dominio: Catalogo, producto (AR)")
 public class ProductoTest {
 
@@ -339,7 +330,6 @@ public class ProductoTest {
         }
 
         @Test
-        @DisplayName("POSIBLE FALLO: con el codigo liberado (null) compareTo lanza NullPointerException")
         void actualizarCodigoBarras_ConCodigoLiberado_AsignaElNuevo() {
             producto.desactivarProducto(true);
 
@@ -395,7 +385,6 @@ public class ProductoTest {
         }
 
         @Test
-        @DisplayName("POSIBLE FALLO: null se compara contra \"\" sin normalizar y cuenta como cambio")
         void actualizarDescripcion_NullSobreVacia_NoCambiaFecha() {
             Producto sinDescripcion = simple();
             assertNoCambiaFecha(sinDescripcion, () -> sinDescripcion.actualizarDescripcion(null));

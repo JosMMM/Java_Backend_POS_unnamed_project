@@ -24,11 +24,6 @@ import com.jmmm.pos_project.Prestamo.domain.enumeration.MetodoPagoAbono;
 import com.jmmm.pos_project.Prestamo.domain.enumeration.VigenciaAbono;
 import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
-/**
- * Prueba directa de las entidades internas. Prestamo y Abono hoy son publicos; cuando se muevan al paquete del
- * agregado y sus metodos pasen a package-private, estas pruebas deben vivir en ESE MISMO paquete (mismo nombre y
- * mayusculas), o se prueban solo a traves de Cliente (ClienteTest ya cubre esos flujos).
- */
 @DisplayName("Capa de dominio: Prestamos, Prestamo y Abono (entidades)")
 public class PrestamoTest {
 

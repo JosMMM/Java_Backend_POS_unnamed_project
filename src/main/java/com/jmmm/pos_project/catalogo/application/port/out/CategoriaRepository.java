@@ -6,6 +6,9 @@ import java.util.UUID;
 
 import com.jmmm.pos_project.catalogo.domain.categoria.Categoria;
 
+/**
+ * Representa el contrato para el funcionamiento del servicio de producto que debe implementar infraestructure
+ */
 public interface CategoriaRepository {
     
     public Categoria guardar(Categoria categoria);

@@ -1,5 +1,9 @@
 package com.jmmm.pos_project.catalogo.application.service;
 
+import static com.jmmm.pos_project.shared.util.LogColor.AZUL;
+import static com.jmmm.pos_project.shared.util.LogColor.RESET;
+import static com.jmmm.pos_project.shared.util.LogColor.VERDE;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -29,7 +33,9 @@ import com.jmmm.pos_project.shared.exception.ForbiddenException;
 import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
 import com.jmmm.pos_project.shared.exception.UnauthorizedException;
 
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class ProductoService implements GestionarProductosUseCase, ConsultarProductosQuery {
     
@@ -79,7 +85,9 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         BigDecimal importeRetornable, String codigoBarras, String nombre, String descripcion,
         BigDecimal precioPublico, BigDecimal precioMayoreo){
        
+        log.info(AZUL + "Validando usuario con id " + idUsuario + " y sesion con id " + idSesion + " para crear producto" + RESET);
         validar(idUsuario, idSesion, PermisosCatalogo.CREAR_PRODUCTO, "crear producto");
+        log.info(VERDE + "Autenticacion completada" + RESET);
         
         comprobarCategoriaActiva(idCategoria);
         // primero crear la entidad dominio y despues verificar unicidad para evitar que se rompa
@@ -90,6 +98,7 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         if(productoRepo.existeCodigoBarras(nuevoProducto.getCodigoBarras())) throw new ConflictException("Ya existe un producto con este codigo de barras");
         if(productoRepo.existePorNombre(nuevoProducto.getNombre())) throw new ConflictException("Ya existe un producto con este nombre");
         
+        log.info(VERDE + "Producto creado y validado con id: " + nuevoProducto.getId() + RESET);
         return productoRepo.guardar(nuevoProducto);
     }
 
@@ -97,8 +106,10 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
     public Producto actualizarProducto(UUID idUsuario, UUID idSesion, UUID idProducto, String nuevoNombre,
         String nuevoCodigoBarras, String nuevaDescripcion, UUID nuevaIdCategoria,
         BigDecimal nuevoImporteRetornable) {
-            
+        
+        log.info(AZUL + "Validando usuario con id " + idUsuario + " y sesion con id " + idSesion + " para editar producto" + RESET);
         validar(idUsuario, idSesion, PermisosCatalogo.EDITAR_PRODUCTO, "actualizar producto");
+        log.info(VERDE + "Autenticacion completada" + RESET);
 
         // Simplificacion, obtener fechaUltimaModificacion y guardar antes de invocar metodos del dominio
         // Si algo verdaderamente cambio la fechaUltimaModificacion sera diferente
@@ -122,15 +133,19 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         
         producto.actualizarImporteRetornable(DineroMapper.toDinero(nuevoImporteRetornable));
 
+        Boolean tieneCambios = antes.isEqual(producto.getFechaUltimaModificacion());
+        log.info(VERDE + "Modificaciones validadas para el producto con id " + producto.getId() + " y tiene cambios " + tieneCambios + RESET );
         // aplica cambios si algo realmente se actualizo o solo devuelve el mismo producto
-        return (antes.isEqual(producto.getFechaUltimaModificacion())) ? producto : productoRepo.guardar(producto);
+        return (tieneCambios) ? producto : productoRepo.guardar(producto);
     }
 
     @Override
     public Producto actualizarPreciosProducto(UUID idUsuario, UUID idSesion, UUID idProducto, 
         BigDecimal nuevoPrecioPublico, BigDecimal nuevoPrecioMayoreo) {
         
+        log.info(AZUL + "Validando usuario con id " + idUsuario + " y sesion con id " + idSesion + " para actualizar precios de producto" + RESET);
         validar(idUsuario, idSesion, PermisosCatalogo.MODIFICAR_PRECIOS, "modificar precios de productos");
+        log.info(VERDE + "Autenticacion completada" + RESET);
 
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         LocalDateTime antes = producto.getFechaUltimaModificacion();
@@ -139,26 +154,33 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         
         producto.actualizarPrecioMayoreo(DineroMapper.toDinero(nuevoPrecioMayoreo));
 
-        return (antes.isEqual(producto.getFechaUltimaModificacion())) ?  producto : productoRepo.guardar(producto);
+        Boolean tieneCambios = antes.isEqual(producto.getFechaUltimaModificacion());
+        log.info(VERDE + "Modificaciones validadas para el producto con id " + producto.getId() + " y tiene cambios " + tieneCambios + RESET );
+        return (tieneCambios) ?  producto : productoRepo.guardar(producto);
     }
 
     @Override
     public Producto desactivarProducto(UUID idUsuario, UUID idSesion, UUID idProducto, boolean liberarCodigoBarras) {
         
+        log.info(AZUL + "Validando usuario con id " + idUsuario + " y sesion con id " + idSesion + " para desactivar producto" + RESET);
         validar(idUsuario, idSesion, PermisosCatalogo.MODIFICAR_ESTADOS, "desactivar productos");
+        log.info(VERDE + "Autenticacion completada" + RESET);
 
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         if(!producto.isActivo()) throw new ConflictException("Este producto ya esta desactivado");
         
         producto.desactivarProducto(liberarCodigoBarras);
 
+        log.info(VERDE + "Producto desactivado con id " + producto.getId() + RESET );
         return productoRepo.guardar(producto);
     }
 
     @Override
     public Producto reactivarProducto(UUID idUsuario, UUID idSesion, UUID idProducto, String nuevoCodigoBarras) {
         
+        log.info(AZUL + "Validando usuario con id " + idUsuario + " y sesion con id " + idSesion + " para reactivar producto" + RESET);
         validar(idUsuario, idSesion, PermisosCatalogo.MODIFICAR_ESTADOS, "reactivar productos");
+        log.info(VERDE + "Autenticacion completada" + RESET);
 
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         if(producto.isActivo()) throw new ConflictException("Este producto ya esta activo");
@@ -168,7 +190,8 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         if(productoRepo.existeOtroPorCodigoBarras(producto.getCodigoBarras(), idProducto)) throw new ConflictException("Ya existe otro producto activo con el nuevo codigo de barras ingresado");
         
         if(producto.getIdCategoria() != null) comprobarCategoriaActiva(producto.getIdCategoria());
-
+        log.info(VERDE + "Producto reactivado con id " + producto.getId() + RESET );
+        
         return productoRepo.guardar(producto);
     }
 
@@ -216,12 +239,17 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
     @Override
     public Producto liberarCodigoBarrasDeProductoDesactivado(UUID idUsuario, UUID idSesion, UUID idProducto) {
        
+        log.info(AZUL + "Validando usuario con id " + idUsuario + " y sesion con id " + idSesion + " para liberar codigo de barras de producto" + RESET);
         validar(idUsuario, idSesion, PermisosCatalogo.EDITAR_PRODUCTO, "liberar codigo de barras");
+        log.info(VERDE + "Autenticacion completada" + RESET);
 
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         LocalDateTime antes = producto.getFechaUltimaModificacion();
 
         producto.liberarCodigoBarras();
-        return (antes.isEqual(producto.getFechaUltimaModificacion())) ? producto : productoRepo.guardar(producto);
+
+        Boolean tieneCambios = antes.isEqual(producto.getFechaUltimaModificacion());
+        log.info(VERDE + "Modificaciones validadas para el producto con id " + producto.getId() + " y tiene cambios " + tieneCambios + RESET );
+        return (tieneCambios) ? producto : productoRepo.guardar(producto);
     }
 }

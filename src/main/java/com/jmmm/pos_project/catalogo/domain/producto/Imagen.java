@@ -5,6 +5,11 @@ import java.util.Set;
 
 import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
 
+/**
+ * 
+ * Value object que almacena las imagenes de los productos
+ * @param pathRelativo ruta relativa donde se almacena la imagen dentro del directorio del sistema
+ */
 public record Imagen(String pathRelativo) {
     static final Set<String> EXTENSIONES = Set.of("png", "jpg", "jpeg", "webp");    
 

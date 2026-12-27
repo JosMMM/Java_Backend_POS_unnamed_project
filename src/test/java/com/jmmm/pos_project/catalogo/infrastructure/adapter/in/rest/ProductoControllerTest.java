@@ -40,9 +40,7 @@ import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
 /**
  * Pruebas de integracion de ProductoController: peticion HTTP real -> servicio -> adaptador -> base de datos.
- *
- * Los PATCH necesitan un cliente HTTP que los soporte (JDK HttpClient o Apache httpclient5 en el classpath de pruebas).
- */
+*/
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 public class ProductoControllerTest {

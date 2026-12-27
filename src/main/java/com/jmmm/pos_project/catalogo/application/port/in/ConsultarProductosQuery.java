@@ -17,9 +17,8 @@ public interface  ConsultarProductosQuery {
 
     public ResultadoPagina<ProductoResumen> obtenerPaginaDeProductosPorNombre(String texto, SolicitudPagina solicitudPagina);
 
-    // Despues vere como implementar filtros, no era tan simple como hacer nulo a un filtro sin agregar
+    // TODO implementar filtros opcionales
     //public ResultadoPagina<ProductoResumen> buscarProductos(String texto, UUID idCategoria, Boolean activos, SolicitudPagina pagina);
 
-    // Solo puede ser maximo 1 producto y se requiere todo el detalle del producto
     public Producto buscarProductoPorCodigoBarras(String codigoBarras);
 }

@@ -5,7 +5,10 @@ import java.util.UUID;
 
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
 
-// El contraro de las acciones de persistencia que requiere el dominio, sin importar que tecnologia se implemente, por eso es interface
+/**
+ * Representa el contrato para el funcionamiento del servicio de producto que debe implementar infraestructure
+ * 
+ */
 
 public interface ProductoRepository {
     

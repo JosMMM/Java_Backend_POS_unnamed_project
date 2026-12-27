@@ -20,10 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/**
- * "POSIBLE FALLO" marca pruebas que describen el comportamiento correcto pero que el código
- * actual no cumple: si fallan, es lo que falta corregir.
- */
 @DisplayName("Capa de dominio: Categoria, AR")
 public class CategoriaTest {
 

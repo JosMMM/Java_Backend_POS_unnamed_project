@@ -12,13 +12,17 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Vista de categoria como tabla de persistencia
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 @Table(name = "categorias")
+/**
+ * 
+ * Contiene unicamente los campos de la Categoria con anotaciones para poder ser persistidas en la base de datos
+ * @author JMMM
+ */
 public class CategoriaJpaEntity {
 
     @Id UUID id;

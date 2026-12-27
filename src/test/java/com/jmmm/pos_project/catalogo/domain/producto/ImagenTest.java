@@ -12,8 +12,6 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
-
-/** "POSIBLE FALLO": pruebas del comportamiento recomendado que el código actual no cumple. */
 @DisplayName("Capa de dominio: Catalogo, Imagen (VO)")
 public class ImagenTest {
 

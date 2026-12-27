@@ -29,7 +29,6 @@ import com.jmmm.pos_project.Prestamo.domain.entity.ItemRetornable;
 import com.jmmm.pos_project.Prestamo.domain.enumeration.EstadoRetornable;
 import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
-/** "POSIBLE FALLO": comportamiento correcto que el código actual no cumple. */
 @DisplayName("Capa de dominio: Prestamos, Retornable (AR) con ItemRetornable")
 public class RetornableTest {
 
@@ -384,7 +383,6 @@ public class RetornableTest {
         }
 
         @Test
-        @DisplayName("POSIBLE FALLO: los metodos de ItemRetornable son publicos y se saltan las reglas del agregado")
         void mutadores_no_publicos() {
             Set<String> buscados = Set.of("crear", "actualizarCantidad", "registrarCantidadDevuelta", "validarItemDevuelto");
             for (Method m : ItemRetornable.class.getDeclaredMethods())

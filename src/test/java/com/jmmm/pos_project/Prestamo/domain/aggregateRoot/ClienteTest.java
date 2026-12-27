@@ -31,7 +31,6 @@ import com.jmmm.pos_project.Prestamo.domain.enumeration.MetodoPagoAbono;
 import com.jmmm.pos_project.Prestamo.domain.enumeration.VigenciaAbono;
 import com.jmmm.pos_project.shared.domain.valueObject.Dinero;
 
-/** "POSIBLE FALLO": comportamiento correcto que el código actual no cumple. */
 @DisplayName("Capa de dominio: Prestamos, Cliente (AR) con Prestamo y Abono")
 public class ClienteTest {
 
@@ -816,7 +815,6 @@ public class ClienteTest {
         }
 
         @Test
-        @DisplayName("POSIBLE FALLO: los mutadores de Prestamo y Abono son publicos y se saltan las reglas del Cliente")
         void mutadores_no_publicos() {
             assertAll(
                 () -> sinPublicos(Prestamo.class, "crear", "actualizarMontoDeuda", "agregarAbono", "registrarLiquidacion", "registrarCancelacion", "recuperarAbono"),
@@ -831,7 +829,6 @@ public class ClienteTest {
         }
 
         @Test
-        @DisplayName("POSIBLE FALLO: Cliente no define equals/hashCode por id")
         void mismo_id_es_el_mismo_cliente() {
             Cliente otro = Cliente.crear(USUARIO, SESION, "C-999", "Otra persona", null, null, null, false, null);
             asignarId(otro, cliente.getId());

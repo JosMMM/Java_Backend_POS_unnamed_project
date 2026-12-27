@@ -1,5 +1,8 @@
 package com.jmmm.pos_project.catalogo.infrastructure.adapter.out.persistence;
 
+import static com.jmmm.pos_project.shared.util.LogColor.MAGENTA;
+import static com.jmmm.pos_project.shared.util.LogColor.RESET;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,9 +19,13 @@ import com.jmmm.pos_project.catalogo.application.port.out.ProductoRepository;
 import com.jmmm.pos_project.catalogo.domain.producto.Producto;
 import com.jmmm.pos_project.catalogo.infrastructure.adapter.out.entity.ProductoJpaEntity;
 import com.jmmm.pos_project.shared.application.SolicitudPagina;
+
+import lombok.extern.slf4j.Slf4j;
+
 import com.jmmm.pos_project.shared.application.ResultadoPagina;
 
 @Repository
+@Slf4j
 public class ProductoPersistenceAdapter implements ProductoRepository, ProductoConsultasPaginadas {
 
     
@@ -80,6 +87,7 @@ public class ProductoPersistenceAdapter implements ProductoRepository, ProductoC
 
     @Override
     public Producto guardar(Producto producto) {
+        log.info(MAGENTA + "PERSITIENDO PRODUCTO CON ID " + producto.getId() + " EN LA BASE DE DATOS" + RESET);
         return mapper.toDomain(jpaRepo.save(mapper.toEntity(producto)));
     }
 
