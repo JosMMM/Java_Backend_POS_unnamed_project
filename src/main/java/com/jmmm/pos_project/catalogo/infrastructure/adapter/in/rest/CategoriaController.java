@@ -1,9 +1,9 @@
 package com.jmmm.pos_project.catalogo.infrastructure.adapter.in.rest;
 
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.jmmm.pos_project.catalogo.application.port.in.ConsultarCategoriasQuery;
 import com.jmmm.pos_project.catalogo.application.port.in.GestionarCategoriasUseCase;
@@ -43,7 +44,13 @@ public class CategoriaController {
         CategoriaResponse response = CategoriaResponse.de(categoriasUseCase.crearCategoria(temp, temp, request.nombre(),
         request.descripcion()));
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        URI location = ServletUriComponentsBuilder
+            .fromCurrentRequest()
+            .path("/{id}")
+            .buildAndExpand(response.id())
+            .toUri();
+
+        return ResponseEntity.created(location).body(response);
     }
 
     @PatchMapping("/{id}")

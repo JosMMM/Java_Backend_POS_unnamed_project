@@ -2,8 +2,6 @@ package com.jmmm.pos_project;
 
 import org.apache.coyote.BadRequestException;
 import org.jspecify.annotations.NonNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -22,12 +20,16 @@ import com.jmmm.pos_project.shared.exception.RecursoNoEncontradoException;
 import com.jmmm.pos_project.shared.exception.ReglaDeNegocioException;
 import com.jmmm.pos_project.shared.exception.UnauthorizedException;
 
+import static com.jmmm.pos_project.shared.util.LogColor.ROJO;
+import static com.jmmm.pos_project.shared.util.LogColor.AMARILLO;
+import static com.jmmm.pos_project.shared.util.LogColor.RESET;
+
 import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-    
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     
    /**
    * 404 - Recurso no encontrado
@@ -36,7 +38,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleResourceNotFoundException(
       Exception ex, WebRequest request) {
 
-    log.warn("Recurso no encontrado: {}", ex.getMessage());
+    log.warn(ROJO + "Recurso no encontrado: {}", ex.getMessage() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.NOT_FOUND.value(),
@@ -49,17 +51,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
   /**
    * Maneja reglas de negocio violadas.
-   * 422 - Unprocessable Entity
+   * 422 - Unprocessable Content
    */
   @ExceptionHandler(ReglaDeNegocioException.class)
   public ResponseEntity<ApiError> handleBusinessRuleException(
       ReglaDeNegocioException ex, WebRequest request) {
 
-    log.warn("Regla de negocio violada: {}, {}", ex.getMessage(), ex.getRegla());
+    log.warn(ROJO + "Regla de negocio violada: {}, {}", ex.getMessage(), ex.getRegla() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.UNPROCESSABLE_CONTENT.value(),
-        "Unprocessable Entity",
+        "Unprocessable Content",
         ex.getMessage(),
         getPath(request));
 
@@ -81,7 +83,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         .map(error -> error.getField() + ": " + error.getDefaultMessage())
         .orElse("Solicitud inválida");
 
-    log.warn("Error de validación: {}", defaultMessage);
+    log.warn(ROJO + "Error de validación: {}", defaultMessage + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.BAD_REQUEST.value(),
@@ -99,11 +101,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleIllegalArgumentException(
       IllegalArgumentException ex, WebRequest request) {
 
-    log.warn("Argumento inválido (regla de dominio): {}", ex.getMessage());
+    log.warn(ROJO + "Argumento inválido (regla de dominio): {}", ex.getMessage() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.UNPROCESSABLE_CONTENT.value(),
-        "Unprocessable Entity",
+        "Unprocessable Content",
         ex.getMessage(),
         getPath(request));
 
@@ -117,7 +119,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleBadRequestException(
       BadRequestException ex, WebRequest request) {
 
-    log.warn("Petición inválida: {}", ex.getMessage());
+    log.warn(ROJO + "Petición inválida: {}", ex.getMessage() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.BAD_REQUEST.value(),
@@ -135,7 +137,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleUnauthorizedException(
       UnauthorizedException ex, WebRequest request) {
 
-    log.warn("No autorizado: {}", ex.getMessage());
+    log.warn(ROJO + "No autorizado: {}", ex.getMessage() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.UNAUTHORIZED.value(),
@@ -153,7 +155,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleForbiddenException(
       ForbiddenException ex, WebRequest request) {
 
-    log.warn("Acceso prohibido: {}", ex.getMessage());
+    log.warn(ROJO + "Acceso prohibido: {}", ex.getMessage() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.FORBIDDEN.value(),
@@ -172,7 +174,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleIllegalStateException(
       Exception ex, WebRequest request) {
 
-    log.warn("Conflicto de estado: {}", ex.getMessage());
+    log.warn(ROJO + "Conflicto de estado: {}", ex.getMessage() + RESET);
 
     ApiError apiError = new ApiError(
         HttpStatus.CONFLICT.value(),
@@ -190,7 +192,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ApiError> handleGenericException(
       Exception ex, WebRequest request) {
 
-    log.error("Error inesperado", ex);
+    log.error(AMARILLO + "Error inesperado" + RESET, ex);
 
     ApiError apiError = new ApiError(
         HttpStatus.INTERNAL_SERVER_ERROR.value(),

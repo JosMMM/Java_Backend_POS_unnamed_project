@@ -62,7 +62,7 @@ public interface  ApiErrors {
     @Target({ ElementType.METHOD, ElementType.TYPE })
     @Retention(RetentionPolicy.RUNTIME)
     @ApiResponse(responseCode = "422", description = "Violacion de regla de negocio", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    @interface UnprocessableEntity {
+    @interface UnprocessableContent {
     }
 
     /**

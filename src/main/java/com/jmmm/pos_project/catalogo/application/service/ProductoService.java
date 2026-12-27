@@ -163,8 +163,9 @@ public class ProductoService implements GestionarProductosUseCase, ConsultarProd
         Producto producto = productoRepo.buscarPorId(idProducto).orElseThrow(() -> new ProductoNoEncontradoException(idProducto.toString()));
         if(producto.isActivo()) throw new ConflictException("Este producto ya esta activo");
         
+        nuevoCodigoBarras = (nuevoCodigoBarras == null || nuevoCodigoBarras.isBlank()) ? null : nuevoCodigoBarras.strip();
         producto.activarProducto(nuevoCodigoBarras);
-        if(productoRepo.existeOtroPorCodigoBarras(nuevoCodigoBarras, idProducto)) throw new ConflictException("Ya existe otro producto activo con el nuevo codigo de barras ingresado");
+        if(productoRepo.existeOtroPorCodigoBarras(producto.getCodigoBarras(), idProducto)) throw new ConflictException("Ya existe otro producto activo con el nuevo codigo de barras ingresado");
         
         if(producto.getIdCategoria() != null) comprobarCategoriaActiva(producto.getIdCategoria());
 
