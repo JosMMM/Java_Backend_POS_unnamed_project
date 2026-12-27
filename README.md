@@ -50,6 +50,8 @@ un codigo http y devuelve headers y un json response si es necesario.
 Nota: en cada capa la informacion se tranforma de una clase a otra (request a command, entidad de dominio a entidad de persistencia, 
 result a response) por lo que es necesario crear otras clases para las conversiones segun el flujo llamadas Mappers
 
+### Ejemplo de flujo completo creando un producto
+![Diagrama de flujo creacion de producto](docs/diagramas/Ejemplo-flujo-completo-crear-producto.png)
+
 ## TO DO
 Agregar documentacion con el resumen del modelo de dominio, BCs, reglas de negocio, HUs, Features, umls, etc
-Un diagrama con el flujo mas detallado que implementa la arquitectura
